@@ -1,0 +1,124 @@
+package week6;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+public class JDBCConnection {
+
+	public static Connection getConnection() throws Exception {
+
+		String url = "jdbc:mysql://localhost:3306/employee_db";
+		String user = "root";
+		String password = "root@123";
+		// Class.forName("com.mysql.cj.jdbc.Driver");
+		// JDBC Driver path
+
+		return DriverManager.getConnection(url, user, password);
+	}
+
+	public static void main(String[] args) {
+
+		try {
+			Connection conn = getConnection();
+			System.out.println("Connection established successfully.");
+			conn.close();
+			addEmployee();
+			//viewEmployee();
+			//updateEmployeeSalary(2,90000);
+			deleteEmployee(1);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+	public static void addEmployee() throws SQLException{
+		Connection con = null;
+		PreparedStatement ps = null;
+		String sql = "INSERT INTO employee (id, name,department, salary) VALUES (?,?,?,?)";
+		
+		try {
+			con = getConnection();
+			ps = con.prepareStatement(sql);
+			ps.setInt(1, 3);
+			ps.setString(2, "Vedant");
+			ps.setString(3, "IT");
+			ps.setInt(4, 85000);
+			ps.executeUpdate();
+			System.out.println("Employee added successfully.");
+		    } catch (Exception e) {
+		    	System.err.println("Error while adding employee.");
+		    	e.printStackTrace();
+		    } finally {
+		    	con.close();
+		    	ps.close();
+	}
+	}
+	
+	public static void viewEmployee() throws SQLException {
+		Connection con = null;
+		PreparedStatement ps = null;
+		ResultSet rs = null;
+		String sql = "SELECT * FROM employee WHERE department = ?";
+		try {
+        con = getConnection();
+        ps = con.prepareStatement(sql);
+		ps.setString(1, "IT");
+        rs =  ps.executeQuery();
+        while (rs.next()) {
+        	System.out.println(rs.getInt("id")+rs.getString("name"));
+        	}
+        } catch (Exception e) {
+        	e.printStackTrace();
+        } finally {
+        	if (rs != null) rs.close();
+        	if (ps != null) ps.close();
+        	if (con != null) con.close();
+        }
+	}
+	
+	public static void updateEmployeeSalary(int id, int newSalary) throws SQLException{
+		Connection con = null;
+		PreparedStatement ps = null;
+		String sql = "UPDATE employee SET salary = ? WHERE id = ?";
+		
+		try {
+			con = getConnection();
+	        ps = con.prepareStatement(sql);
+	        ps.setInt(1, newSalary);
+	        ps.setInt(2, id);
+	        ps.executeUpdate();
+	        System.out.println("Employee salary updated successfully.");
+	        } catch (Exception e) {
+	        	System.err.println("Error while updating employee salary.");
+	        	e.printStackTrace();
+	        } finally {
+	        	if (ps != null) ps.close();
+	        	if (con != null) con.close();
+	        }
+		}
+	
+	public static void deleteEmployee(int id) throws SQLException{
+		Connection con = null;
+		PreparedStatement ps = null;
+		String sql = "DELETE FROM employee WHERE id = ?";
+		
+		try {
+			con = getConnection();
+	        ps = con.prepareStatement(sql);
+	        ps.setInt(1, id);
+	        ps.executeUpdate();
+	        System.out.println("Employee delete Successfully.");
+		} catch (Exception e) {
+	        System.out.println("Errro while Deleteing employee");
+	        e.printStackTrace();
+	    } finally {
+	    	if (ps != null) ps.close();
+        	if (con != null) con.close();
+		} 
+	}
+	
+	}
+
